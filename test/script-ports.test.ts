@@ -1,8 +1,7 @@
 // WASM-HOST H13: the gate and the sand ring run on ABI v2's numeric frame. Each is built as the build builds it
 // (generators/scripts.ts), runs through the engine's own ScriptHost and makes exactly what its ABI v0 build made from the
-// same calls: the gate's shared writes across a checkpoint and restore, the sand ring's particle ops. The v0 sources are
-// test/fixtures/*.v0.as. V0_RECORDED keeps what the v0 builds made, so the proof outlives the engine's ABI v0 host;
-// while the host still runs ABI v0, each v0 build is also run here beside its port.
+// same calls: the gate's shared writes across a checkpoint and restore, the sand ring's particle ops. V0_RECORDED keeps
+// what the v0 builds made, so the proof outlived the engine's ABI v0 host and, at WASM-HOST H26, the sdk's v0 compiler.
 // oxlint-disable-next-line import/no-nodejs-modules -- node:test runs this beside the other sim tests.
 import { test } from 'node:test';
 // oxlint-disable-next-line import/no-nodejs-modules -- Plain assertions, no test framework dependency.
@@ -12,7 +11,6 @@ import { existsSync, readFileSync } from 'node:fs';
 // oxlint-disable-next-line import/no-nodejs-modules -- A run's record is its sha256.
 import { createHash } from 'node:crypto';
 import { compileNumericScriptV2 } from '@wildshard/sdk/numericScriptV2';
-import { compileScript } from '@wildshard/sdk/compileScript';
 import { ScriptHost } from '@wildshard/sdk/internal/engine/script/host';
 import { compileBrasscapScript, SCRIPTS } from '../src/generators/scripts.ts';
 
@@ -25,9 +23,6 @@ const V0_RECORDED = {
 const recorded = (value: unknown): string => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const source = (path: string): string => readFileSync(new URL(path, import.meta.url), 'utf8');
 const v2 = (path: string): Promise<Uint8Array> => compileBrasscapScript({ compileNumericScript: compileNumericScriptV2 }, source(path));
-/** The ABI v0 builds as they shipped: the gate from shard.config's `behaviour` (two pages), the sand ring by hand (one). */
-const V0_PAGES = { gate: 2, sand: 1 } as const;
-const v0 = (name: keyof typeof V0_PAGES): Promise<Uint8Array> => compileScript(source(`./fixtures/${name}.v0.as`), { maximumPages: V0_PAGES[name], sources: {} });
 const exportsOf = (bytes: Uint8Array): string[] => WebAssembly.Module.exports(new WebAssembly.Module(Uint8Array.from(bytes))).map(row => row.name);
 
 interface Effect { op: number; a: number; b: number; c: number; d: number }
@@ -82,17 +77,6 @@ function driveSand(bytes: Uint8Array): number[][][] {
   return out;
 }
 
-/** Does this sdk's engine still run an ABI v0 module? */
-async function hostRunsV0(): Promise<boolean> {
-  try { host().install('probe', await v0('gate')); return true; } catch { return false; }
-}
-
-test('the v0 fixtures are the modules the pinned product shipped', async () => {
-  // the engine census's Brasscap lines before this port: ABI 0 modules 67966ad7ae6f (sim/sim) and 24a4d4c12926 (client)
-  const hash = async (name: keyof typeof V0_PAGES): Promise<string> => createHash('sha256').update(await v0(name)).digest('hex').slice(0, 12);
-  assert.deepEqual([await hash('gate'), await hash('sand')], ['67966ad7ae6f', '24a4d4c12926']);
-});
-
 test('the gate and the sand ring build as ABI v2 numeric modules from their sources', async () => {
   for (const row of SCRIPTS) {
     const exported = exportsOf(await v2(`../src/${row.source}`));
@@ -104,14 +88,12 @@ test('the gate on ABI v2 writes what its ABI v0 build wrote, across a checkpoint
   const modern = driveGate(await v2('../src/sources/gate.as'));
   assert.deepEqual([modern.open, modern.side], [1, 1]);
   assert.ok(modern.writes.filter(row => Array.isArray(row) && row[1] === 102).length === 2, 'the side door latches once, and again after the restore');
-  if (await hostRunsV0()) assert.deepEqual(modern, driveGate(await v0('gate')));
   assert.equal(recorded(modern), V0_RECORDED.gate);
 });
 
 test('the sand ring on ABI v2 draws what its ABI v0 build drew', async () => {
   const modern = driveSand(await v2('../src/sources/sand.as'));
   assert.ok(modern.some(row => row.length === 4) && modern.some(row => row.length === 0));
-  if (await hostRunsV0()) assert.deepEqual(modern, driveSand(await v0('sand')));
   assert.equal(recorded(modern), V0_RECORDED.sand);
 });
 
