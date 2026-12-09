@@ -438,9 +438,8 @@ follow the host's own inputs, in their declared order), `events()`, `eventType(i
 events, `effect(op, a, b, c, d)` writes one effect (`effect(5, field, value, 0, 0)` sets a shared field), `query(kind,
 …)` asks its host and `reply(i)` reads the answer, and `state(i)` and `setState(i, value)` keep 16 numbers between
 calls. A generator compiles it with `ctx.compileNumericScript(name, sources)` and declares the module in `sim/modules`.
-Pastel Plain's `behaviour/door.as` and `generators/behaviour.ts` in the sdk are the example. *Until H13:* the
-Template's `behaviour/door.as` still uses the ABI v0 prelude (`./wildshard`, `on_tick`, `begin()`), which goes at
-the WASM-HOST H13 cutover.
+Pastel Plain's `behaviour/door.as` and `generators/behaviour.ts` in the sdk are the example. `compileScript` builds
+ABI v2 only: ABI v0's prelude (`./wildshard`, `on_tick`, `begin()`) and ABI v1 were deleted (WASM-HOST H13, H26).
 
 **Repo layout.** A repo with one shard keeps its shard source at `src/` (`src/shard.config.ts`,
 `src/data/`, ...); a repo with several keeps `src/shards/<slug>/`. Commands take the repo (`.`) and find the shard
@@ -1240,6 +1239,13 @@ The shard source's folder name and its slug (`data/identity.json`) differ. Renam
 
 A field in your data does not have the shape the shard file needs. The message gives the path;
 `wildshard schema shardfile <pointer>` prints the expected shape.
+
+#### script-abi-retired
+
+A behaviour script is ABI 0 or ABI 1, which the game no longer runs (WASM-HOST H26): a `sim/scripts` row declares
+`abi: '1.0'`, or the shard ships a Wasm file no ABI v2 row names (a prebuilt module, or a blob with no script
+contract). Declare the row `abi: '2.0'` and let the build compile its `behaviour/*.as` source; delete any prebuilt Wasm
+the shard carries. *A boss's decision script* (section 2b) has the v2 row.
 
 #### build-refused
 
@@ -2062,6 +2068,19 @@ Upload now requires an authored `shardVersion` in the source's
 source's owning `package.json`. If both fields already exist and differ,
 set them to the intended version. Rebuild the shard before uploading.
 An explicit `wildshard upload --shard-version` must use that same version.
+
+#### migrate-0-10-0
+
+ABI 0 and v1 behaviour scripts are gone everywhere (WASM-HOST H26): the
+sdk builds on shard-format 0.88 and engine 0.1.129, which refuse a
+`sim/scripts` row at `abi: '1.0'` and any Wasm file no ABI v2 row names
+(`script-abi-retired`). Five old exports went with them:
+`@wildshard/sdk/as/prelude`, `directorAbi`, `test/compileDualScriptV2`,
+`commons/practiceCourse` (use `commons/courseProgram`) and
+`internal/engine/script/decisionModule`. No migration script runs: no
+shard repo imported them. After upgrading, run `wildshard check .`; a
+`script-abi-retired` refusal names the row or Wasm file to rebuild on
+`abi: '2.0'`.
 
 
 ## 8. Primitives
