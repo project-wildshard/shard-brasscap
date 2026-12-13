@@ -15,9 +15,9 @@
     "typecheck": "npr tsc -p tools/tsconfig.json",
     "lint": "pnpm lint:shard",
     "format:check": "npr oxfmt --check src",
-    "fix": "node src/scripts/.kit/bin-tools.mjs -c .oxlintrc.author.json src --fix && npr oxfmt --no-error-on-unmatched-pattern src",
+    "fix": "GOMAXPROCS=${GOMAXPROCS:-4} node src/scripts/.kit/bin-tools.mjs --threads=4 -c .oxlintrc.author.json src --fix && npr oxfmt --no-error-on-unmatched-pattern src",
     "format": "npr oxfmt --no-error-on-unmatched-pattern src",
-    "test": "node --import ./node_modules/@wildshard/sdk/src/sharddev/bake/format-hook.mjs --test 'tools/*.test.ts' && pnpm test:kit",
+    "test": "node --import ./node_modules/@wildshard/sdk/src/sharddev/bake/format-hook.mjs --test --test-concurrency=${TEST_CONCURRENCY:-4} 'tools/*.test.ts' && pnpm test:kit",
     "check:asks": "node src/scripts/.kit/asks.mjs check",
     "check:agents": "node .githooks/agents-md.mjs lint",
     "check:parity": "node src/scripts/.kit/agent-parity.mjs --strict",
@@ -26,11 +26,11 @@
     "md:wrap": "node src/scripts/.kit/md-wrap.mjs",
     "check": "pnpm check:bin-pins && pnpm typecheck && pnpm lint && pnpm format:check --no-error-on-unmatched-pattern && pnpm test && pnpm check:asks && pnpm check:agents && pnpm check:agent-sync && pnpm check:parity && node --check src/scripts/.kit/chromium-keychain-check.mjs",
     "check:shard": "wildshard check . && pnpm test:shard",
-    "test:shard": "node --import @wildshard/sdk/headless/scripts/sim-node-loader.mjs --test 'test/*.test.ts'",
+    "test:shard": "node --import @wildshard/sdk/headless/scripts/sim-node-loader.mjs --test --test-concurrency=${TEST_CONCURRENCY:-4} 'test/*.test.ts'",
     "build:shard": "wildshard build .",
-    "lint:shard": "node src/scripts/.kit/bin-tools.mjs -c .oxlintrc.author.json --deny-warnings src",
+    "lint:shard": "GOMAXPROCS=${GOMAXPROCS:-4} node src/scripts/.kit/bin-tools.mjs --threads=4 -c .oxlintrc.author.json --deny-warnings src",
     "check:bin-pins": "node src/scripts/.kit/bin-pins.mjs",
-    "test:kit": "node --test 'src/test/.kit/*.test.mjs' '.githooks/*.test.mjs' '.agents/hooks/test/*.test.mjs'"
+    "test:kit": "node --test --test-concurrency=${TEST_CONCURRENCY:-4} 'src/test/.kit/*.test.mjs' '.githooks/*.test.mjs' '.agents/hooks/test/*.test.mjs'"
   },
   "dependencies": {
     "@types/three": "0.186.0",
