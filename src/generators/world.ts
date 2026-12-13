@@ -548,6 +548,12 @@ export function buildBrasscap(world: ShardWorld): void {
   }, { panel: 'brasscap.poster' });
   // the cleanroom's player capsule starts on the porch at (-1.6, 2.6), looking down the canyon (yaw 0)
   world.spawn(-1.6, 0.35, 2.6, 0);
+  // HOST-AUDIT HA29: a fighter the Dust Wyrm fells stands up at the fight's `world/waypoints` respawn post, on the trail
+  // 20 m short of its arena, facing it (the pose the encounter's `respawn` held)
+  const wyrmPost = new THREE.Object3D();
+  wyrmPost.position.set(2, 0, -80);
+  world.scene.add(wyrmPost);
+  world.waypoint('brasscap.wyrm.respawn', wyrmPost, { kind: 'respawn', encounter: 'brasscap.wyrm' });
   banditCreatures(world);
   wyrmCreature(world);
 }

@@ -1,6 +1,6 @@
 {
   "name": "@wildshard/shard-brasscap",
-  "version": "0.5.22",
+  "version": "0.5.23",
   "private": true,
   "description": "Brasscap Mesa: a Wildshard shard.",
   "type": "module",
@@ -34,9 +34,9 @@
   },
   "dependencies": {
     "@types/three": "0.186.0",
-    "@wildshard/cli": "0.10.1",
-    "@wildshard/format": "npm:@wildshard/shard-format@0.91.0",
-    "@wildshard/sdk": "0.10.1",
+    "@wildshard/cli": "0.10.11",
+    "@wildshard/format": "npm:@wildshard/shard-format@0.112.0",
+    "@wildshard/sdk": "0.10.11",
     "three": "0.186.0"
   },
   "devDependencies": {
@@ -131,10 +131,10 @@
       "@typescript/typescript-win32-x64"
     ],
     "overrides": {
-      "@wildshard/sdk": "0.10.1",
+      "@wildshard/sdk": "0.10.11",
       "binaryen": "npm:@pre-bundled/binaryen@132.0.0-patch-1",
       "assemblyscript>binaryen": "npm:@pre-bundled/binaryen@131.0.0-nightly.20260721-patch-1",
-      "@wildshard/format": "npm:@wildshard/shard-format@0.91.0"
+      "@wildshard/format": "npm:@wildshard/shard-format@0.112.0"
     }
   },
   "binDependencies": {
@@ -144,7 +144,7 @@
   },
   "binDependenciesInstaller": "pnpm",
   "wildshard": {
-    "migrated": "0.10.1"
+    "migrated": "0.10.11"
   },
   "binDependenciesProjectSettings": false
 }

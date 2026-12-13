@@ -34,14 +34,6 @@
           "turnRate": 4
         }
       ],
-      "respawn": {
-        "at": [
-          2,
-          0,
-          -80
-        ],
-        "yaw": 0
-      },
       "retry": "Try the Dust Wyrm again",
       "title": "Terror of the mesa"
     }
