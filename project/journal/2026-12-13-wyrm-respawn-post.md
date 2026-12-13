@@ -23,3 +23,8 @@ every body, player and flag is compared every tick at full precision, with every
 - Live r20 (sdk 0.10.1) against 0.5.23: the sdk step differs from the first death (the HA29 settle lifts the stand by
   ~1 cm); an r20 save's exact restore is refused (composed continuation), and the HA29 fallback carries flags and quests
   equal, as Pine's and Dunes' did.
+
+## Production: 0.5.24
+
+Staging took 0.5.23 (r21). Production needs the next version (API UP1) and a new hero (UP4): 0.5.24, the same
+world, hero recaptured from `wildshard dev`.
