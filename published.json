@@ -1,9 +1,9 @@
 {
   "brasscap-mesa": {
-    "version": "0.5.23",
-    "revision": 21,
-    "hash": "66f450b13a935d63957c5e296547be74e6de0823a6610aad04bc734ba94ddb21",
-    "channel": "staging",
-    "commit": "b1a07406816eeac6cef4d6e531799682bffd0249"
+    "version": "0.5.24",
+    "revision": 22,
+    "hash": "9d7f005bfd9c15adb7858c23fd11e6f8e55a251a44bdb11da48969564d065c6e",
+    "channel": "prod",
+    "commit": "a17ad3007a0406493b1986d150c55bf80ec6ff9a"
   }
 }
